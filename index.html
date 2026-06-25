@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El muro de la felicidad</title>
+  <!-- Google Fonts: Fredoka (Rounded & Bubbly) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for animated background (Shader/Floating Smiles) -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="smile"></i>
+        </div>
+        <div>
+          <h1>El muro de la felicidad</h1>
+          <p class="subtitle">¡Sonríe para pintar este muro de alegría!</p>
+        </div>
+      </div>
+      <div class="status-indicator" id="mainStatus">
+        <span class="status-dot pulsing"></span>
+        <span class="status-text">Cargando modelos de IA...</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- Camera Section -->
+      <section class="camera-section">
+        <div class="camera-card">
+          <div class="camera-viewport-wrapper">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="overlay"></canvas>
+            
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="loading-overlay">
+              <div class="spinner"></div>
+              <p>Iniciando modelos de reconocimiento facial...</p>
+            </div>
+
+            <!-- Toast alert for smile detection -->
+            <div id="smileToast" class="smile-toast hidden">
+              <div class="toast-content">
+                <i data-lucide="aperture" class="toast-icon"></i>
+                <div class="toast-text">
+                  <strong>¡Sonrisa detectada!</strong>
+                  <span>Tomando captura...</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flash effect -->
+            <div id="flashEffect" class="flash-effect"></div>
+          </div>
+          
+          <div class="camera-controls">
+            <div class="metrics-container" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <div class="metric-badge" id="faceDetectionBadge">
+                <span class="metric-label">Rostro:</span>
+                <span class="metric-value" id="faceDetectionValue" style="color: var(--accent-danger); font-weight: 800;">No Detectado</span>
+              </div>
+              
+              <div class="metric-badge" id="smileProbability">
+                <span class="metric-label">Nivel de Sonrisa:</span>
+                <span class="metric-value">0%</span>
+              </div>
+            </div>
+            
+            <div class="controls-actions">
+              <button id="toggleCamBtn" class="btn btn-primary" disabled>
+                <i data-lucide="video"></i>
+                <span>Activar Cámara</span>
+              </button>
+              <button id="manualCaptureBtn" class="btn btn-secondary" disabled>
+                <i data-lucide="camera"></i>
+                <span>Capturar Manual</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery Section -->
+      <section class="gallery-section">
+        <div class="gallery-header">
+          <h2>Galería de personas felices</h2>
+          <span class="gallery-count" id="galleryCount">0 fotos</span>
+        </div>
+        
+        <div class="gallery-grid-wrapper">
+          <div id="galleryGrid" class="gallery-grid">
+            <!-- Empty state -->
+            <div id="emptyState" class="empty-state">
+              <i data-lucide="image-off"></i>
+              <p>No hay capturas aún.</p>
+              <p class="empty-hint">¡Sonríe frente a la cámara para capturar tu primera foto!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/script.js"></script>
+</body>
+</html>
