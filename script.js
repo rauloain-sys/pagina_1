@@ -55,42 +55,63 @@ const galleryCount = document.getElementById('galleryCount');
 const emptyState = document.getElementById('emptyState');
 const faceDetectionValue = document.getElementById('faceDetectionValue');
 
+// Nickname Modal Elements
+const usernameModal = document.getElementById('usernameModal');
+const usernameForm = document.getElementById('usernameForm');
+const usernameInput = document.getElementById('usernameInput');
+
 // State Variables
 let isCamOn = false;
 let modelsLoaded = false;
 let detectInterval = null;
 let lastCaptureTime = 0;
-const CAPTURE_COOLDOWN_MS = 4000; // 4 seconds cooldown between automatic captures
+const CAPTURE_COOLDOWN_MS = 5000; // 5 seconds cooldown between automatic captures
 const SMILE_THRESHOLD = 0.85; // 85% probability
 let galleryPhotos = [];
+let currentUsername = localStorage.getItem('smile_capture_username') || '';
 
-// Initialize: Load LocalStorage Gallery
-function loadGallery() {
-  const saved = localStorage.getItem('smile_captured_photos');
-  if (saved) {
-    try {
-      galleryPhotos = JSON.parse(saved);
-      renderGallery();
-    } catch (e) {
-      console.error("Error loading gallery from storage", e);
-      galleryPhotos = [];
-    }
+// User Initializer
+function initUser() {
+  if (currentUsername) {
+    usernameModal.classList.add('hidden');
+  } else {
+    usernameModal.classList.remove('hidden');
   }
 }
 
-// Save Gallery to LocalStorage
-function saveGallery() {
-  localStorage.setItem('smile_captured_photos', JSON.stringify(galleryPhotos));
-  renderGallery();
+usernameForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inputVal = usernameInput.value.trim();
+  if (inputVal) {
+    currentUsername = inputVal;
+    localStorage.setItem('smile_capture_username', inputVal);
+    usernameModal.classList.add('hidden');
+    // Start camera if models are already loaded and user registers
+    if (modelsLoaded && !isCamOn) {
+      startCamera();
+    }
+  }
+});
+
+// Load Gallery from Server
+async function loadGallery() {
+  try {
+    const response = await fetch('/api/photos');
+    if (!response.ok) throw new Error('Network error loading photos');
+    galleryPhotos = await response.json();
+    renderGallery();
+  } catch (err) {
+    console.error("Error loading gallery:", err);
+  }
 }
 
 // Render Gallery Elements
 function renderGallery() {
-  // Clear grid of photo cards (keep empty state if 0)
+  // Clear grid of photo cards
   const cards = galleryGrid.querySelectorAll('.photo-card');
   cards.forEach(card => card.remove());
 
-  galleryCount.textContent = `${galleryPhotos.length} ${galleryPhotos.length === 1 ? 'foto' : 'fotos'}`;
+  galleryCount.textContent = `${galleryPhotos.length} ${galleryPhotos.length === 1 ? 'persona' : 'personas'}`;
 
   if (galleryPhotos.length === 0) {
     emptyState.style.display = 'flex';
@@ -99,34 +120,33 @@ function renderGallery() {
 
   emptyState.style.display = 'none';
 
-  galleryPhotos.forEach((photo, index) => {
+  galleryPhotos.forEach((photo) => {
     const card = document.createElement('div');
     card.className = 'photo-card';
 
     const img = document.createElement('img');
-    img.src = photo.dataUrl;
-    img.alt = `Rostro sonriente ${index + 1}`;
+    img.src = photo.data_url || photo.dataUrl;
+    img.alt = `Rostro sonriente de ${photo.username}`;
 
     const meta = document.createElement('div');
     meta.className = 'photo-meta';
 
+    const dateObj = photo.created_at ? new Date(photo.created_at) : new Date();
+    const timeString = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
     const timeSpan = document.createElement('span');
     timeSpan.className = 'photo-time';
-    timeSpan.textContent = photo.time;
-
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'btn-delete';
-    deleteBtn.title = 'Eliminar foto';
-    deleteBtn.innerHTML = '<i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>';
-    deleteBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      deletePhoto(index);
-    });
+    timeSpan.textContent = timeString;
 
     meta.appendChild(timeSpan);
-    meta.appendChild(deleteBtn);
     card.appendChild(img);
     card.appendChild(meta);
+
+    // Display who took the picture (Polaroid label)
+    const userLabel = document.createElement('span');
+    userLabel.className = 'photo-user';
+    userLabel.textContent = `Por: ${photo.username}`;
+    card.appendChild(userLabel);
 
     // Insert at the beginning of the grid (newest first)
     galleryGrid.insertBefore(card, galleryGrid.firstChild);
@@ -135,21 +155,31 @@ function renderGallery() {
   lucide.createIcons();
 }
 
-// Delete photo
-function deletePhoto(index) {
-  galleryPhotos.splice(index, 1);
-  saveGallery();
-}
+// Add Photo to Server Gallery
+async function addPhotoToGallery(dataUrl) {
+  if (!currentUsername) return;
 
-// Add Photo to Gallery
-function addPhotoToGallery(dataUrl) {
-  const now = new Date();
-  const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  galleryPhotos.push({
-    dataUrl,
-    time: timeString
-  });
-  saveGallery();
+  try {
+    const response = await fetch('/api/photos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: currentUsername,
+        dataUrl: dataUrl
+      })
+    });
+
+    if (response.ok) {
+      // Reload gallery immediately
+      await loadGallery();
+    } else {
+      console.error("Error submitting photo to server");
+    }
+  } catch (err) {
+    console.error("Failed to post photo:", err);
+  }
 }
 
 // Web Audio API synth sound effect for camera shutter
@@ -474,8 +504,12 @@ manualCaptureBtn.addEventListener('click', () => {
 });
 
 // Initialize App
+initUser();
 loadGallery();
 initModels();
+
+// Poll for new photos every 3 seconds to keep it synced in real-time
+setInterval(loadGallery, 3000);
 
 // --- Cute Floating Background Animation ---
 function initBackgroundAnimation() {

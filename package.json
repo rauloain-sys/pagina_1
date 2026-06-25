@@ -5,10 +5,16 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node server.js"
   },
   "dependencies": {
-    "@vladmandic/face-api": "^1.7.12"
+    "@vladmandic/face-api": "^1.7.12",
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "sqlite3": "^5.1.7",
+    "pg": "^8.11.5",
+    "dotenv": "^16.4.5"
   },
   "devDependencies": {
     "vite": "^5.0.0"

@@ -16,6 +16,25 @@
 <body>
   <!-- Canvas for animated background (Shader/Floating Smiles) -->
   <canvas id="bg-canvas"></canvas>
+
+  <!-- Nickname Modal -->
+  <div id="usernameModal" class="username-modal">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <i data-lucide="sparkles"></i>
+      </div>
+      <h2>¡Hola, Sonriente!</h2>
+      <p>Elige tu apodo para registrar tus capturas en el muro de la felicidad:</p>
+      <form id="usernameForm">
+        <input type="text" id="usernameInput" placeholder="Ej: Pedro Feliz, Ana Sonrisas" required maxlength="25" autocomplete="off">
+        <button type="submit" class="btn btn-primary">
+          <span>¡Comenzar a Sonreír!</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <div class="app-container">
     <!-- Header -->
     <header class="app-header">
